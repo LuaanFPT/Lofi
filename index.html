@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lofi Discord Player</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Whitney', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #36393f;
+            color: #dcddde;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        .discord-container {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .server-sidebar {
+            width: 72px;
+            background-color: #202225;
+            padding: 12px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .server-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: #36393f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #dcddde;
+            cursor: pointer;
+            transition: border-radius 0.2s ease;
+        }
+
+        .server-icon:hover {
+            border-radius: 16px;
+            background-color: #7289da;
+            color: white;
+        }
+
+        .server-icon.active {
+            border-radius: 16px;
+            background-color: #7289da;
+            color: white;
+        }
+
+        .server-divider {
+            width: 32px;
+            height: 2px;
+            background-color: #36393f;
+            margin: 4px 0;
+        }
+
+        .channels-sidebar {
+            width: 240px;
+            background-color: #2f3136;
+            padding: 16px 8px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .server-header {
+            padding: 0 8px 16px;
+            color: #8e9297;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .channel-category {
+            padding: 8px;
+            color: #8e9297;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .channel {
+            padding: 6px 8px;
+            border-radius: 4px;
+            color: #8e9297;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            margin-bottom: 2px;
+        }
+
+        .channel:hover {
+            background-color: rgba(79, 84, 92, 0.16);
+            color: #dcddde;
+        }
+
+        .channel.active {
+            background-color: rgba(79, 84, 92, 0.32);
+            color: white;
+        }
+
+        .channel i {
+            font-size: 18px;
+        }
+
+        .voice-connected {
+            margin-top: auto;
+            background-color: #292b2f;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .voice-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #43b581;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7289da, #43b581);
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .main-content {
+            flex: 1;
+            background-color: #36393f;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 16px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #8e9297;
+        }
+
+        .chat-header i {
+            font-size: 20px;
+        }
+
+        .chat-header-text {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .player-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            gap: 24px;
+        }
+
+        .album-art {
+            width: 240px;
+            height: 240px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, #7289da, #43b581);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            position: relative;
+        }
+
+        .album-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .vinyl-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            background: radial-gradient(circle, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.6) 70%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.8;
+        }
+
+        .vinyl {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: repeating-radial-gradient(
+                circle at center,
+                #2f3136 0%,
+                #2f3136 2%,
+                #202225 2%,
+                #202225 4%
+            );
+            border: 8px solid #121315;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: rotate 10s linear infinite;
+            animation-play-state: paused;
+        }
+
+        .vinyl-hole {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: #dcddde;
+        }
+
+        .playing .vinyl {
+            animation-play-state: running;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .track-info {
+            text-align: center;
+        }
+
+        .track-name {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .track-artist {
+            font-size: 16px;
+            color: #b9bbbe;
+        }
+
+        .progress-container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .progress-time {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #72767d;
+            margin-bottom: 4px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background-color: #40444b;
+            border-radius: 2px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: #7289da;
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            color: #b9bbbe;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            font-size: 16px;
+        }
+
+        .control-btn:hover {
+            color: #fff;
+        }
+
+        .play-pause {
+            width: 48px;
+            height: 48px;
+            background-color: #7289da;
+            color: #fff;
+            border-radius: 50%;
+        }
+
+        .play-pause:hover {
+            background-color: #677bc4;
+            transform: scale(1.05);
+        }
+
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .volume-icon {
+            color: #b9bbbe;
+        }
+
+        .volume-slider {
+            flex: 1;
+            height: 4px;
+            -webkit-appearance: none;
+            background-color: #40444b;
+            border-radius: 2px;
+            outline: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #7289da;
+            cursor: pointer;
+        }
+
+        .additional-controls {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .add-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #4f545c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #b9bbbe;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .add-btn:hover {
+            background-color: #5d6269;
+            color: #fff;
+        }
+
+        .add-btn.active {
+            background-color: #7289da;
+            color: #fff;
+        }
+
+        .theme-btn {
+            margin-top: 24px;
+            background-color: #4f545c;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 3px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .theme-btn:hover {
+            background-color: #5d6269;
+        }
+
+        .now-playing {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #18191c;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 300px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+
+        .now-playing-art {
+            width: 56px;
+            height: 56px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #7289da, #43b581);
+        }
+
+        .now-playing-info {
+            flex: 1;
+        }
+
+        .now-playing-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .now-playing-artist {
+            font-size: 12px;
+            color: #b9bbbe;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .now-playing-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .now-playing-btn {
+            color: #b9bbbe;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .now-playing-btn:hover {
+            color: #fff;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            background-color: #18191c;
+            color: #dcddde;
+            padding: 12px 16px;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="discord-container">
+        <div class="server-sidebar">
+            <div class="server-icon active">
+                <i class="fas fa-headphones"></i>
+            </div>
+            <div class="server-icon">
+                <i class="fas fa-compact-disc"></i>
+            </div>
+            <div class="server-icon">
+                <i class="fas fa-music"></i>
+            </div>
+            <div class="server-divider"></div>
+            <div class="server-icon">
+                <i class="fas fa-plus"></i>
+            </div>
+        </div>
+
+        <div class="channels-sidebar">
+            <div class="server-header">
+                <span>Lofi Server</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+
+            <div class="channel-category">
+                <span>Lofi Channels</span>
+                <i class="fas fa-plus"></i>
+            </div>
+
+            <div class="channel active">
+                <i class="fas fa-hashtag"></i>
+                <span>chill-vibes</span>
+            </div>
+            <div class="channel">
+                <i class="fas fa-hashtag"></i>
+                <span>study-time</span>
+            </div>
+            <div class="channel">
+                <i class="fas fa-hashtag"></i>
+                <span>relaxing</span>
+            </div>
+
+            <div class="channel-category">
+                <span>Playlists</span>
+                <i class="fas fa-plus"></i>
+            </div>
+
+            <div class="channel">
+                <i class="fas fa-hashtag"></i>
+                <span>lofi-girl</span>
+            </div>
+            <div class="channel">
+                <i class="fas fa-hashtag"></i>
+                <span>jazz-hop</span>
+            </div>
+            <div class="channel">
+                <i class="fas fa-hashtag"></i>
+                <span>rainy-days</span>
+            </div>
+
+            <div class="voice-connected">
+                <div class="voice-info">
+                    <i class="fas fa-volume-up"></i>
+                    <span>Voice Connected</span>
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar"></div>
+                    <div class="user-name">Lofi Listener</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="chat-header">
+                <i class="fas fa-hashtag"></i>
+                <div class="chat-header-text">chill-vibes</div>
+            </div>
+
+            <div class="player-container">
+                <div class="album-art" id="albumArt">
+                    <div class="vinyl-overlay">
+                        <div class="vinyl">
+                            <div class="vinyl-hole"></div>
+                        </div>
+                    </div>
+                    <i class="fas fa-music"></i>
+                </div>
+
+                <div class="track-info">
+                    <div class="track-name" id="trackName">Chọn nhạc để phát</div>
+                    <div class="track-artist" id="trackArtist">---</div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-time">
+                        <span id="currentTime">0:00</span>
+                        <span id="totalTime">0:00</span>
+                    </div>
+                    <div class="progress-bar" id="progressBar">
+                        <div class="progress" id="progress"></div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="control-btn" id="shuffleBtn" title="Phát ngẫu nhiên">
+                        <i class="fas fa-random"></i>
+                    </button>
+                    <button class="control-btn" id="prevBtn" title="Bài trước">
+                        <i class="fas fa-step-backward"></i>
+                    </button>
+                    <button class="control-btn play-pause" id="playBtn">
+                        <i class="fas fa-play" id="playIcon"></i>
+                    </button>
+                    <button class="control-btn" id="nextBtn" title="Bài tiếp theo">
+                        <i class="fas fa-step-forward"></i>
+                    </button>
+                    <button class="control-btn" id="repeatBtn" title="Lặp lại">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+
+                <div class="volume-container">
+                    <i class="fas fa-volume-up volume-icon" id="volumeIcon"></i>
+                    <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.01" value="0.7">
+                </div>
+
+                <div class="additional-controls">
+                    <div class="add-btn" id="likeBtn" title="Thích">
+                        <i class="far fa-heart"></i>
+                    </div>
+                    <div class="add-btn" id="playlistBtn" title="Thêm vào playlist">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <div class="add-btn" id="shareBtn" title="Chia sẻ">
+                        <i class="fas fa-share-alt"></i>
+                    </div>
+                </div>
+
+                <button class="theme-btn" id="themeBtn">
+                    <i class="fas fa-palette"></i> Đổi màu nền
+                </button>
+                
+                <input type="file" id="fileInput" class="file-input" accept="audio/*" multiple>
+            </div>
+        </div>
+    </div>
+
+    <div class="now-playing" id="nowPlaying">
+        <div class="now-playing-art"></div>
+        <div class="now-playing-info">
+            <div class="now-playing-name" id="npTrackName">Không có nhạc</div>
+            <div class="now-playing-artist" id="npTrackArtist">---</div>
+        </div>
+        <div class="now-playing-controls">
+            <div class="now-playing-btn" id="npPlayBtn">
+                <i class="fas fa-play" id="npPlayIcon"></i>
+            </div>
+            <div class="now-playing-btn" id="npNextBtn">
+                <i class="fas fa-step-forward"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Khởi tạo biến toàn cục
+        const audio = new Audio();
+        let isPlaying = false;
+        let isShuffle = false;
+        let isRepeat = false;
+        let isLiked = false;
+        let currentTrackIndex = 0;
+        let tracks = [];
+        
+        // DOM Elements
+        const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const npPlayBtn = document.getElementById('npPlayBtn');
+        const npPlayIcon = document.getElementById('npPlayIcon');
+        const progressBar = document.getElementById('progressBar');
+        const progress = document.getElementById('progress');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumeIcon = document.getElementById('volumeIcon');
+        const currentTimeEl = document.getElementById('currentTime');
+        const totalTimeEl = document.getElementById('totalTime');
+        const trackNameEl = document.getElementById('trackName');
+        const trackArtistEl = document.getElementById('trackArtist');
+        const npTrackNameEl = document.getElementById('npTrackName');
+        const npTrackArtistEl = document.getElementById('npTrackArtist');
+        const albumArt = document.getElementById('albumArt');
+        const fileInput = document.getElementById('fileInput');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const repeatBtn = document.getElementById('repeatBtn');
+        const likeBtn = document.getElementById('likeBtn');
+        const playlistBtn = document.getElementById('playlistBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const themeBtn = document.getElementById('themeBtn');
+        const toast = document.getElementById('toast');
+        
+        // Một số bài hát mẫu
+        const sampleTracks = [
+            { name: "Midnight Thoughts", artist: "Lofi Dreamer", duration: 216 },
+            { name: "Rainy Days", artist: "Chill Beats", duration: 185 },
+            { name: "Coffee Break", artist: "Jazz Hop", duration: 198 }
+        ];
+        
+        // Khởi tạo trình phát nhạc
+        function initPlayer() {
+            // Thiết lập sự kiện
+            playBtn.addEventListener('click', togglePlay);
+            npPlayBtn.addEventListener('click', togglePlay);
+            prevBtn.addEventListener('click', playPrevious);
+            nextBtn.addEventListener('click', playNext);
+            npNextBtn.addEventListener('next', playNext);
+            shuffleBtn.addEventListener('click', toggleShuffle);
+            repeatBtn.addEventListener('click', toggleRepeat);
+            likeBtn.addEventListener('click', toggleLike);
+            playlistBtn.addEventListener('click', addToPlaylist);
+            shareBtn.addEventListener('click', shareTrack);
+            themeBtn.addEventListener('click', changeBackground);
+            
+            // Sự kiện thanh tiến trình
+            progressBar.addEventListener('click', seekAudio);
+            
+            // Sự kiện âm lượng
+            volumeSlider.addEventListener('input', setVolume);
+            
+            // Sự kiện chọn file
+            document.querySelector('.server-icon:nth-child(1)').addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', handleFileSelect);
+            
+            // Sự kiện audio
+            audio.addEventListener('timeupdate', updateProgress);
+            audio.addEventListener('ended', handleAudioEnd);
+            audio.addEventListener('loadedmetadata', updateDuration);
+            
+            // Đặt âm lượng mặc định
+            audio.volume = 0.7;
+            
+            // Hiển thị thông báo chào mừng
+            showToast("Chào mừng đến với Lofi Discord Player! Nhấn vào icon tai nghe để chọn nhạc.");
+        }
+        
+        // Xử lý chọn file
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                tracks = [];
+                
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const fileName = file.name.replace(/\.[^/.]+$/, "");
+                    tracks.push({
+                        file: file,
+                        name: fileName,
+                        artist: "Unknown Artist",
+                        duration: 0,
+                        url: URL.createObjectURL(file)
+                    });
+                }
+                
+                currentTrackIndex = 0;
+                loadTrack(currentTrackIndex);
+                playAudio();
+                
+                showToast(`Đã thêm ${files.length} bài hát`);
+            }
+        }
+        
+        // Tải bài hát
+        function loadTrack(index) {
+            if (tracks.length === 0) {
+                // Nếu không có bài hát nào, sử dụng bài mẫu
+                const track = sampleTracks[index];
+                audio.src = "https://cdn.freesound.org/previews/635/635158_14015068-lq.mp3";
+                trackNameEl.textContent = track.name;
+                trackArtistEl.textContent = track.artist;
+                npTrackNameEl.textContent = track.name;
+                npTrackArtistEl.textContent = track.artist;
+                totalTimeEl.textContent = formatTime(track.duration);
+            } else {
+                const track = tracks[index];
+                audio.src = track.url;
+                trackNameEl.textContent = track.name;
+                trackArtistEl.textContent = track.artist;
+                npTrackNameEl.textContent = track.name;
+                npTrackArtistEl.textContent = track.artist;
+                
+                // Đặt thời lượng mặc định nếu chưa có
+                if (!track.duration) {
+                    track.duration = 180; // 3 phút mặc định
+                }
+                
+                totalTimeEl.textContent = formatTime(track.duration);
+            }
+            
+            // Cập nhật trạng thái nút like
+            updateLikeButton();
+        }
+        
+        // Phát nhạc
+        function playAudio() {
+            audio.play();
+            isPlaying = true;
+            playIcon.className = "fas fa-pause";
+            npPlayIcon.className = "fas fa-pause";
+            albumArt.classList.add("playing");
+            showToast("Đang phát: " + trackNameEl.textContent);
+        }
+        
+        // Dừng nhạc
+        function pauseAudio() {
+            audio.pause();
+            isPlaying = false;
+            playIcon.className = "fas fa-play";
+            npPlayIcon.className = "fas fa-play";
+            albumArt.classList.remove("playing");
+        }
+        
+        // Chuyển đổi phát/dừng
+        function togglePlay() {
+            if (audio.src) {
+                if (isPlaying) {
+                    pauseAudio();
+                } else {
+                    playAudio();
+                }
+            } else if (tracks.length > 0) {
+                loadTrack(currentTrackIndex);
+                playAudio();
+            } else {
+                // Nếu không có bài hát nào, sử dụng bài mẫu
+                tracks = sampleTracks.map(track => ({...track}));
+                loadTrack(currentTrackIndex);
+                playAudio();
+            }
+        }
+        
+        // Phát bài trước
+        function playPrevious() {
+            if (tracks.length === 0) return;
+            
+            currentTrackIndex--;
+            if (currentTrackIndex < 0) {
+                currentTrackIndex = tracks.length - 1;
+            }
+            
+            loadTrack(currentTrackIndex);
+            if (isPlaying) {
+                playAudio();
+            }
+            
+            showToast("Đã chuyển đến bài trước");
+        }
+        
+        // Phát bài tiếp theo
+        function playNext() {
+            if (tracks.length === 0) return;
+            
+            if (isShuffle) {
+                // Phát ngẫu nhiên
+                let newIndex;
+                do {
+                    newIndex = Math.floor(Math.random() * tracks.length);
+                } while (newIndex === currentTrackIndex && tracks.length > 1);
+                
+                currentTrackIndex = newIndex;
+            } else {
+                // Phát tuần tự
+                currentTrackIndex++;
+                if (currentTrackIndex >= tracks.length) {
+                    currentTrackIndex = 0;
+                }
+            }
+            
+            loadTrack(currentTrackIndex);
+            if (isPlaying) {
+                playAudio();
+            }
+            
+            showToast("Đã chuyển đến bài tiếp theo");
+        }
+        
+        // Xử lý khi audio kết thúc
+        function handleAudioEnd() {
+            if (isRepeat) {
+                // Lặp lại bài hiện tại
+                audio.currentTime = 0;
+                playAudio();
+            } else {
+                // Phát bài tiếp theo
+                playNext();
+            }
+        }
+        
+        // Cập nhật thanh tiến trình
+        function updateProgress() {
+            if (audio.duration) {
+                const progressPercent = (audio.currentTime / audio.duration) * 100;
+                progress.style.width = progressPercent + '%';
+                currentTimeEl.textContent = formatTime(audio.currentTime);
+            }
+        }
+        
+        // Cập nhật thời lượng
+        function updateDuration() {
+            totalTimeEl.textContent = formatTime(audio.duration);
+            
+            // Cập nhật thời lượng cho track nếu cần
+            if (tracks.length > 0 && tracks[currentTrackIndex]) {
+                tracks[currentTrackIndex].duration = audio.duration;
+            }
+        }
+        
+        // Tua audio
+        function seekAudio(e) {
+            if (!audio.src) return;
+            
+            const width = this.clientWidth;
+            const clickX = e.offsetX;
+            const duration = audio.duration;
+            audio.currentTime = (clickX / width) * duration;
+        }
+        
+        // Đặt âm lượng
+        function setVolume() {
+            audio.volume = volumeSlider.value;
+            
+            // Cập nhật icon âm lượng
+            if (audio.volume == 0) {
+                volumeIcon.className = "fas fa-volume-mute volume-icon";
+            } else if (audio.volume < 0.5) {
+                volumeIcon.className = "fas fa-volume-down volume-icon";
+            } else {
+                volumeIcon.className = "fas fa-volume-up volume-icon";
+            }
+        }
+        
+        // Bật/tắt phát ngẫu nhiên
+        function toggleShuffle() {
+            isShuffle = !isShuffle;
+            shuffleBtn.style.color = isShuffle ? "#7289da" : "#b9bbbe";
+            showToast(isShuffle ? "Đã bật chế độ phát ngẫu nhiên" : "Đã tắt chế độ phát ngẫu nhiên");
+        }
+        
+        // Bật/tắt lặp lại
+        function toggleRepeat() {
+            isRepeat = !isRepeat;
+            repeatBtn.style.color = isRepeat ? "#7289da" : "#b9bbbe";
+            showToast(isRepeat ? "Đã bật chế độ lặp lại" : "Đã tắt chế độ lặp lại");
+        }
+        
+        // Bật/tắt thích
+        function toggleLike() {
+            isLiked = !isLiked;
+            updateLikeButton();
+            showToast(isLiked ? "Đã thêm vào bài hát yêu thích" : "Đã xóa khỏi bài hát yêu thích");
+        }
+        
+        // Cập nhật nút like
+        function updateLikeButton() {
+            if (isLiked) {
+                likeBtn.innerHTML = '<i class="fas fa-heart"></i>';
+                likeBtn.classList.add('active');
+            } else {
+                likeBtn.innerHTML = '<i class="far fa-heart"></i>';
+                likeBtn.classList.remove('active');
+            }
+        }
+        
+        // Thêm vào playlist
+        function addToPlaylist() {
+            showToast("Đã thêm vào playlist của bạn");
+        }
+        
+        // Chia sẻ bài hát
+        function shareTrack() {
+            showToast("Đã sao chép liên kết chia sẻ");
+        }
+        
+        // Đổi màu nền
+        function changeBackground() {
+            const colors = ['#36393f', '#2f3136', '#202225', '#0d0f10'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            document.body.style.backgroundColor = randomColor;
+            showToast("Đã đổi màu nền");
+        }
+        
+        // Định dạng thời gian
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return "0:00";
+            
+            let mins = Math.floor(seconds / 60);
+            let secs = Math.floor(seconds % 60);
+            return mins + ':' + (secs < 10 ? '0' + secs : secs);
+        }
+        
+        // Hiển thị thông báo
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Khởi tạo trình phát khi trang tải xong
+        window.addEventListener('DOMContentLoaded', initPlayer);
+    </script>
+</body>
+</html>
